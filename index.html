@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHRONOS: The Grand Encyclopedia of Human History</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel, Playfair Display, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#FAF6EE',
+            parchmentDark: '#EFE8D8',
+            ink: '#1C1917',
+            inkMuted: '#57534E',
+            amberAccent: '#B45309',
+            amberLight: '#D97706',
+            goldSoft: '#F59E0B',
+            archivalBg: '#12100E',
+            archivalCard: '#1D1916',
+            archivalBorder: '#332C26',
+          },
+          fontFamily: {
+            display: ['Cinzel', 'Georgia', 'serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Warm parchment texture (light mode) */
+    .bg-museum {
+      background-color: #FAF6EE;
+      background-image: radial-gradient(rgba(180, 83, 9, 0.045) 1px, transparent 0);
+      background-size: 28px 28px;
+    }
+    .dark .bg-museum {
+      background-color: #12100E;
+      background-image: radial-gradient(rgba(217, 119, 6, 0.06) 1px, transparent 0);
+      background-size: 28px 28px;
+    }
+
+    /* Drop Cap for editorial historical passages */
+    .drop-cap::first-letter {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 3.4rem;
+      line-height: 0.85;
+      float: left;
+      padding-right: 0.5rem;
+      padding-top: 0.15rem;
+      font-weight: 700;
+      color: #B45309;
+    }
+    .dark .drop-cap::first-letter {
+      color: #F59E0B;
+    }
+
+    /* Gold decorative rule */
+    .gold-rule {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #B45309, transparent);
+    }
+    .dark .gold-rule {
+      background: linear-gradient(90deg, transparent, #D97706, transparent);
+    }
+
+    /* Page transition */
+    .page-view {
+      animation: fadeInPage 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeInPage {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Image hover zoom */
+    .img-zoom img {
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .img-zoom:hover img {
+      transform: scale(1.06);
+    }
+
+    /* Nav active indicator */
+    .nav-link {
+      position: relative;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      width: 0;
+      height: 2px;
+      background-color: #B45309;
+      transition: width 0.25s ease;
+    }
+    .dark .nav-link::after {
+      background-color: #F59E0B;
+    }
+    .nav-link:hover::after,
+    .nav-link.active::after {
+      width: 100%;
+    }
+    .nav-link.active {
+      color: #B45309;
+    }
+    .dark .nav-link.active {
+      color: #F59E0B;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #B45309; border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-museum text-ink dark:text-stone-100 min-h-screen flex flex-col">
+
+  <!-- Reading Progress Bar -->
+  <div class="fixed top-0 left-0 w-full h-1 z-[60] bg-transparent pointer-events-none">
+    <div id="readingProgress" class="h-full bg-gradient-to-r from-amberAccent via-amberLight to-goldSoft w-0 transition-all duration-100"></div>
+  </div>
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-parchment/95 dark:bg-archivalBg/95 backdrop-blur-md border-b border-amberAccent/20 dark:border-archivalBorder shadow-sm transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <!-- Brand -->
+        <button onclick="navigateTo('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+          <div class="w-9 h-9 md:w-10 md:h-10 rounded-full bg-stone-900 dark:bg-amberAccent text-amberLight dark:text-stone-950 flex items-center justify-center border border-amberAccent/50 shadow-sm group-hover:scale-105 transition-transform">
+            <i class="fa-solid fa-landmark text-sm md:text-base"></i>
+          </div>
+          <div>
+            <span class="font-display font-bold tracking-[0.18em] text-lg md:text-xl text-stone-900 dark:text-amber-100 block leading-none">CHRONOS</span>
+            <span class="text-[9px] md:text-[10px] tracking-[0.2em] uppercase text-amberAccent dark:text-goldSoft font-semibold block mt-0.5">Grand Encyclopedia</span>
+          </div>
+        </button>
+
+        <!-- Desktop Nav Links -->
+        <nav class="hidden xl:flex items-center gap-5 text-sm font-medium text-inkMuted dark:text-stone-300">
+          <button onclick="navigateTo('home')" data-nav="home" class="nav-link hover:text-stone-900 dark:hover:text-white py-1">Home</button>
+          <button onclick="navigateTo('origins')" data-nav="origins" class="nav-link hover:text-stone-900 dark:hover:text-white py-1">Origins</button>
+          <button onclick="navigateTo('ancient')" data-nav="ancient" class="nav-link hover:text-stone-900 dark:hover:text-white py-1">Ancient</button>
+          <button onclick="navigateTo('medieval')" data-nav="medieval" class="nav-link hover:text-stone-900 dark:hover:text-white py-1">Medieval</button>
+          <button onclick="navigateTo('modern')" data-nav="modern" class="nav-link hover:text-stone-900 dark:hover:text-white py-1">Modern</button>
+          <button onclick="navigateTo('countries')" data-nav="countries" class="nav-link hover:text-stone-900 dark:hover:text-white py-1">Countries Hub</button>
+          <button onclick="navigateTo('works')" data-nav="works" class="nav-link hover:text-stone-900 dark:hover:text-white py-1">Wars & Works</button>
+          <button onclick="navigateTo('timeline')" data-nav="timeline" class="nav-link hover:text-stone-900 dark:hover:text-white py-1">Timeline</button>
+        </nav>
+
+        <!-- Right Controls: Search, Theme Toggle, Mobile Menu -->
+        <div class="flex items-center gap-2">
+          <button onclick="navigateTo('timeline')" title="Global Search" class="p-2.5 rounded-full text-stone-700 dark:text-stone-200 hover:bg-parchmentDark dark:hover:bg-archivalCard transition-colors">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+          <button id="themeToggle" onclick="toggleTheme()" title="Toggle Dark Archival Mode" class="p-2.5 rounded-full text-stone-700 dark:text-goldSoft hover:bg-parchmentDark dark:hover:bg-archivalCard transition-colors border border-amberAccent/20 dark:border-archivalBorder">
+            <i id="themeIcon" class="fa-solid fa-moon"></i>
+          </button>
+          <button onclick="toggleMobileMenu()" class="xl:hidden p-2.5 rounded-lg text-stone-800 dark:text-stone-100 hover:bg-parchmentDark dark:hover:bg-archivalCard border border-amberAccent/25 dark:border-archivalBorder" aria-label="Menu">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenu" class="hidden xl:hidden bg-parchment dark:bg-archivalBg border-b border-amberAccent/20 dark:border-archivalBorder shadow-lg">
+      <div class="px-4 py-4 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-sm font-medium">
+        <button onclick="navigateTo('home'); toggleMobileMenu(false)" data-nav-mobile="home" class="text-left px-4 py-3 rounded-lg hover:bg-parchmentDark dark:hover:bg-archivalCard flex items-center gap-3"><i class="fa-solid fa-house text-amberAccent w-5"></i> Home</button>
+        <button onclick="navigateTo('origins'); toggleMobileMenu(false)" data-nav-mobile="origins" class="text-left px-4 py-3 rounded-lg hover:bg-parchmentDark dark:hover:bg-archivalCard flex items-center gap-3"><i class="fa-solid fa-earth-americas text-amberAccent w-5"></i> Origins & Evolution</button>
+        <button onclick="navigateTo('ancient'); toggleMobileMenu(false)" data-nav-mobile="ancient" class="text-left px-4 py-3 rounded-lg hover:bg-parchmentDark dark:hover:bg-archivalCard flex items-center gap-3"><i class="fa-solid fa-monument text-amberAccent w-5"></i> Ancient History</button>
+        <button onclick="navigateTo('medieval'); toggleMobileMenu(false)" data-nav-mobile="medieval" class="text-left px-4 py-3 rounded-lg hover:bg-parchmentDark dark:hover:bg-archivalCard flex items-center gap-3"><i class="fa-solid fa-chess-rook text-amberAccent w-5"></i> Medieval History</button>
+        <button onclick="navigateTo('modern'); toggleMobileMenu(false)" data-nav-mobile="modern" class="text-left px-4 py-3 rounded-lg hover:bg-parchmentDark dark:hover:bg-archivalCard flex items-center gap-3"><i class="fa-solid fa-rocket text-amberAccent w-5"></i> Modern History</button>
+        <button onclick="navigateTo('countries'); toggleMobileMenu(false)" data-nav-mobile="countries" class="text-left px-4 py-3 rounded-lg hover:bg-parchmentDark dark:hover:bg-archivalCard flex items-center gap-3"><i class="fa-solid fa-flag text-amberAccent w-5"></i> Countries Full History</button>
+        <button onclick="navigateTo('works'); toggleMobileMenu(false)" data-nav-mobile="works" class="text-left px-4 py-3 rounded-lg hover:bg-parchmentDark dark:hover:bg-archivalCard flex items-center gap-3"><i class="fa-solid fa-shield-halved text-amberAccent w-5"></i> Wars, Dynasties & Works</button>
+        <button onclick="navigateTo('timeline'); toggleMobileMenu(false)" data-nav-mobile="timeline" class="text-left px-4 py-3 rounded-lg hover:bg-parchmentDark dark:hover:bg-archivalCard flex items-center gap-3"><i class="fa-solid fa-timeline text-amberAccent w-5"></i> Interactive Timeline</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main SPA View Container -->
+  <main id="appContent" class="flex-grow pt-16 md:pt-20"></main>
+
+  <!-- Back to Top Button -->
+  <button id="backToTop" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-amberAccent hover:bg-amberLight text-white shadow-lg flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300" aria-label="Back to Top">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
+
+  <!-- Global Footer -->
+  <footer class="bg-stone-950 text-stone-300 border-t-4 border-amberAccent mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div>
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-full bg-amberAccent text-stone-950 flex items-center justify-center font-bold">
+              <i class="fa-solid fa-landmark"></i>
+            </div>
+            <div>
+              <span class="font-display font-bold tracking-[0.18em] text-xl text-white block leading-none">CHRONOS</span>
+              <span class="text-[10px] tracking-[0.2em] uppercase text-goldSoft block mt-0.5">Grand Encyclopedia</span>
+            </div>
+          </div>
+          <p class="text-sm text-stone-400 leading-relaxed">
+            A comprehensive, museum-grade digital archive chronicling 4.5 billion years of Earth, human evolution, empires, wars, dynasties, and cultural masterpieces across all continents.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-display text-goldSoft text-sm tracking-widest uppercase mb-4">Historical Eras</h4>
+          <ul class="space-y-2 text-sm">
+            <li><button onclick="navigateTo('origins')" class="hover:text-goldSoft transition-colors">Origins & Human Evolution</button></li>
+            <li><button onclick="navigateTo('ancient')" class="hover:text-goldSoft transition-colors">Ancient Civilizations</button></li>
+            <li><button onclick="navigateTo('medieval')" class="hover:text-goldSoft transition-colors">Medieval Kingdoms</button></li>
+            <li><button onclick="navigateTo('modern')" class="hover:text-goldSoft transition-colors">Modern & Cold War Era</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-display text-goldSoft text-sm tracking-widest uppercase mb-4">Countries Full History</h4>
+          <ul class="grid grid-cols-2 gap-y-2 gap-x-2 text-sm">
+            <li><button onclick="navigateToCountry('india')" class="hover:text-goldSoft transition-colors">India</button></li>
+            <li><button onclick="navigateToCountry('china')" class="hover:text-goldSoft transition-colors">China</button></li>
+            <li><button onclick="navigateToCountry('france')" class="hover:text-goldSoft transition-colors">France</button></li>
+            <li><button onclick="navigateToCountry('britain')" class="hover:text-goldSoft transition-colors">Britain / UK</button></li>
+            <li><button onclick="navigateToCountry('russia')" class="hover:text-goldSoft transition-colors">Russia</button></li>
+            <li><button onclick="navigateToCountry('japan')" class="hover:text-goldSoft transition-colors">Japan</button></li>
+            <li><button onclick="navigateToCountry('usa')" class="hover:text-goldSoft transition-colors">USA / Americas</button></li>
+            <li><button onclick="navigateToCountry('regions')" class="hover:text-goldSoft transition-colors">Other Continents</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-display text-goldSoft text-sm tracking-widest uppercase mb-4">Archives & Tools</h4>
+          <ul class="space-y-2 text-sm mb-4">
+            <li><button onclick="navigateTo('works')" class="hover:text-goldSoft transition-colors">Wars, Dynasties & Notable Works</button></li>
+            <li><button onclick="navigateTo('timeline')" class="hover:text-goldSoft transition-colors">Interactive Global Timeline</button></li>
+          </ul>
+          <button onclick="toggleTheme()" class="px-4 py-2 rounded-lg border border-amberAccent/50 text-goldSoft hover:bg-amberAccent hover:text-stone-950 text-xs font-semibold transition-colors inline-flex items-center gap-2">
+            <i class="fa-solid fa-circle-half-stroke"></i> Switch Archival Theme
+          </button>
+        </div>
+      </div>
+      <div class="gold-rule my-8 opacity-40"></div>
+      <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-stone-400 gap-2">
+        <p>© 2026 CHRONOS: The Grand Encyclopedia of Human History.</p>
+        <p class="tracking-widest uppercase">4.5 Billion Years Ago — 2026 CE</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Quick-Read Detail Modal -->
+  <div id="detailModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true">
+    <div onclick="closeModal()" class="absolute inset-0 bg-stone-950/80 backdrop-blur-sm"></div>
+    <div class="relative bg-parchment dark:bg-archivalCard border border-amberAccent/40 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto z-10 page-view">
+      <button onclick="closeModal()" class="sticky top-4 float-right mr-4 mt-4 w-10 h-10 rounded-full bg-stone-900/90 text-white hover:bg-amberAccent flex items-center justify-center shadow-lg transition-colors z-20" aria-label="Close">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    // =========================================================================
+    // 1. FALLBACK SVG IMAGE GENERATOR (Guarantees zero broken images)
+    // =========================================================================
+    function fallbackSVG(title) {
+      const safe = String(title || 'CHRONOS').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#292524"/>
+            <stop offset="100%" stop-color="#0C0A09"/>
+          </linearGradient>
+        </defs>
+        <rect width="900" height="520" fill="url(#bg)"/>
+        <circle cx="450" cy="260" r="180" fill="none" stroke="#D97706" stroke-opacity="0.22" stroke-width="2"/>
+        <circle cx="450" cy="260" r="150" fill="none" stroke="#F59E0B" stroke-opacity="0.14" stroke-width="1"/>
+        <text x="450" y="250" text-anchor="middle" fill="#F59E0B" font-family="Georgia, serif" font-size="30" letter-spacing="2">${safe}</text>
+        <text x="450" y="288" text-anchor="middle" fill="#D6D3D1" font-family="sans-serif" font-size="13" letter-spacing="5">CHRONOS ARCHIVE</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function imgTag(src, alt, cls = 'w-full h-full object-cover') {
+      const fb = fallbackSVG((alt || 'CHRONOS').slice(0, 28));
+      return `<img src="${src}" alt="${(alt || '').replace(/"/g, '&quot;')}" class="${cls}" loading="lazy" onerror="this.onerror=null;this.src='${fb}';" />`;
+    }
+
+    // =========================================================================
+    // 2. DATA STORE: ERAS, COUNTRIES, WARS, DYNASTIES, NOTABLE WORKS
+    // =========================================================================
+    const ERA_ENTRIES = [
+      // --- ORIGINS ---
+      { id: 'big-bang', era: 'origins', eraLabel: 'Origins', region: 'Global', date: '13.8B – 4.5B Years Ago', sortYear: -4500000000, title: 'The Big Bang & Formation of Earth', subtitle: 'From cosmic stardust to molten oceans', img: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1000&q=80', caption: 'Deep-space nebula illustrating stellar birth and planetary accretion.', summary: 'Around 13.8 billion years ago the universe began expanding. By 4.54 billion years ago, swirling dust and gas coalesced into Earth.', details: 'During the Hadean Eon, Earth endured asteroid bombardments and molten lava oceans. A giant impact with the proto-planet Theia ejected debris that formed our Moon, stabilizing Earth’s axial tilt and seasons. Volcanic outgassing and icy comets later created our first global oceans.' },
+      { id: 'continental-drift', era: 'origins', eraLabel: 'Origins', region: 'Global', date: '300M – 66M Years Ago', sortYear: -200000000, title: 'Continental Drift & Age of Dinosaurs', subtitle: 'Pangaea breaks apart as giants rule the Mesozoic', img: 'https://images.unsplash.com/photo-1518709766631-a6a7f45921c3?auto=format&fit=crop&w=1000&q=80', caption: 'Ancient geological landscapes reshaped over millions of years.', summary: 'The supercontinent Pangaea slowly fractured into the continents we know today, while dinosaurs dominated land, sea, and sky for 165 million years.', details: 'Plate tectonics continuously reshaped climates and habitats. From the Triassic through the Jurassic and Cretaceous periods, dinosaurs diversified into titans like Argentinosaurus and predators like Tyrannosaurus rex—until the Chicxulub asteroid struck 66 million years ago, ending the non-avian dinosaurs and giving rise to mammals.' },
+      { id: 'human-evolution', era: 'origins', eraLabel: 'Origins', region: 'Africa', date: '4M – 300,000 Years Ago', sortYear: -300000, title: 'Human Evolution: Australopithecus to Homo Sapiens', subtitle: 'Bipedalism, stone tools, fire, and complex language', img: 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=1000&q=80', caption: 'East African savanna, cradle of early hominin evolution.', summary: 'Early hominins walked upright on African savannas, gradually developing larger brains, stone tools, controlled fire, and symbolic thought.', details: 'Australopithecus afarensis ("Lucy", ~3.2M years ago) walked upright. Homo habilis crafted early stone tools (~2.4M years ago). Homo erectus harnessed fire and became the first hominin to migrate beyond Africa. Neanderthals adapted to Ice Age Europe while Homo sapiens emerged in Africa around 300,000 years ago with unprecedented language and creativity.' },
+      { id: 'agricultural-revolution', era: 'origins', eraLabel: 'Origins', region: 'Middle East & Global', date: '10,000 – 4,000 BCE', sortYear: -10000, title: 'Neolithic & Agricultural Revolution', subtitle: 'Farming builds the first permanent towns and cities', img: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=80', caption: 'Golden farmland echoing the earliest Neolithic harvests.', summary: 'Domestication of wheat, rice, maize, and livestock allowed nomadic hunter-gatherers to settle into permanent farming communities.', details: 'Independently arising in the Fertile Crescent, China’s Yangtze and Yellow river valleys, India’s Indus basin, and Mesoamerica, agriculture produced food surpluses that fueled population growth, pottery, metallurgy, and the earliest walled towns like Jericho and Çatalhöyük.' },
+
+      // --- ANCIENT ---
+      { id: 'mesopotamia', era: 'ancient', eraLabel: 'Ancient', region: 'Middle East', date: '3500 – 539 BCE', sortYear: -3500, title: 'Mesopotamia, Sumer & Babylon', subtitle: 'The Cradle of Civilization, Cuneiform & Hammurabi’s Code', img: 'https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1000&q=80', caption: 'Ancient stone architecture reflecting early urban empires.', summary: 'Between the Tigris and Euphrates rivers, Sumerians invented cuneiform writing, the wheel, and the world’s earliest city-states.', details: 'Cities like Ur and Uruk pioneered irrigation and monumental ziggurats. Later, Babylon’s King Hammurabi inscribed one of history’s earliest written legal codes ("an eye for an eye"), while Assyria and Neo-Babylonia raised vast empires across the Fertile Crescent.' },
+      { id: 'ancient-egypt', era: 'ancient', eraLabel: 'Ancient', region: 'Africa', date: '3100 – 30 BCE', sortYear: -3100, title: 'Ancient Egypt: Pharaohs & Pyramids', subtitle: 'Three millennia along the life-giving Nile', img: 'https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=1000&q=80', caption: 'The Great Pyramids of Giza standing for over 4,500 years.', summary: 'Unified under Pharaoh Narmer, Ancient Egypt constructed the Great Pyramids, developed hieroglyphs, and flourished across Old, Middle, and New Kingdoms.', details: 'During the Old Kingdom, builders raised the Great Pyramid of Khufu at Giza. The New Kingdom saw famous rulers like Hatshepsut, Ramesses II, and Tutankhamun expand Egypt’s influence into Nubia and the Levant before Alexander the Great and later Rome absorbed Egypt.' },
+      { id: 'indus-maurya-gupta', era: 'ancient', eraLabel: 'Ancient', region: 'India', date: '2600 BCE – 550 CE', sortYear: -2600, title: 'Indus Valley, Maurya & Gupta Empires', subtitle: 'Urban sanitation, Emperor Ashoka, and India’s Classical Golden Age', img: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1000&q=80', caption: 'Architectural heritage echoing millennia of Indian civilization.', summary: 'Harappa and Mohenjo-daro pioneered urban planning, followed by the Mauryan Empire under Ashoka and the Gupta Golden Age of science and art.', details: 'The Indus Valley Civilization built grid-planned cities with brick drains. The Vedic Age birthed foundational philosophical texts. Chandragupta Maurya unified most of India, and his grandson Ashoka championed Buddhism and non-violence. Under the Guptas (320–550 CE), Aryabhata formalized the concept of zero and Kalidasa penned timeless Sanskrit drama.' },
+      { id: 'ancient-china-era', era: 'ancient', eraLabel: 'Ancient', region: 'China', date: '1600 BCE – 220 CE', sortYear: -1600, title: 'Shang, Zhou, Qin & Han Dynasties', subtitle: 'Confucianism, the Great Wall, Terracotta Army & Silk Road', img: 'https://images.unsplash.com/photo-1508804185872-d7badad00f7d?auto=format&fit=crop&w=1000&q=80', caption: 'The Great Wall of China winding across misty mountain ridges.', summary: 'Ancient Chinese dynasties shaped East Asian philosophy, writing, imperial governance, and transcontinental trade.', details: 'The Shang cast bronze vessels and wrote on oracle bones. The Zhou era saw Confucius and Laozi teach harmony and governance. Qin Shi Huang unified China in 221 BCE, standardized currency and script, built the Terracotta Army, and began connecting the Great Wall. The Han Dynasty invented paper and opened the Silk Road.' },
+      { id: 'greece-rome', era: 'ancient', eraLabel: 'Ancient', region: 'Europe', date: '800 BCE – 476 CE', sortYear: -500, title: 'Classical Greece & the Roman Empire', subtitle: 'Democracy, philosophy, Alexander the Great, and Pax Romana', img: 'https://images.unsplash.com/photo-1555993539-1732b0258235?auto=format&fit=crop&w=1000&q=80', caption: 'The Parthenon of Athens overlooking the Mediterranean.', summary: 'Athens pioneered democracy and philosophy while Rome built an enduring empire of law, aqueducts, roads, and monumental architecture.', details: 'Greece produced Socrates, Plato, Aristotle, and Alexander the Great’s vast Hellenistic world. Rome grew from a Republic into an empire stretching from Britain to Mesopotamia. Roman engineering—roads, aqueducts, the Colosseum—and Roman law left a permanent imprint on Europe.' },
+
+      // --- MEDIEVAL ---
+      { id: 'byzantine-europe', era: 'medieval', eraLabel: 'Medieval', region: 'Europe', date: '476 – 1453 CE', sortYear: 1066, title: 'Byzantine Empire, Feudalism, Crusades & Black Death', subtitle: 'Cathedrals, knights, Vikings, and resilience after plague', img: 'https://images.unsplash.com/photo-1533154683836-84ea7a0bc310?auto=format&fit=crop&w=1000&q=80', caption: 'Medieval European stone fortress overlooking valley routes.', summary: 'After Western Rome fell, Europe transitioned to feudalism while Constantinople preserved classical knowledge for nearly a thousand years.', details: 'Vikings sailed across the Atlantic and down Russian rivers. The Crusades linked Europe and the Middle East through war and trade. England’s Magna Carta (1215) limited royal authority. Though the Black Death (1347–1351) claimed a third of Europe’s population, it helped spark social change and the Renaissance.' },
+      { id: 'islamic-golden-age', era: 'medieval', eraLabel: 'Medieval', region: 'Middle East', date: '750 – 1258 CE', sortYear: 850, title: 'Islamic Golden Age & House of Wisdom', subtitle: 'Algebra, optics, medicine, and global scholarship', img: 'https://images.unsplash.com/photo-1541432901042-2d8bd64b4a9b?auto=format&fit=crop&w=1000&q=80', caption: 'Grand domes and minarets reflecting medieval Islamic architecture.', summary: 'From Baghdad to Córdoba, scholars translated classical works and revolutionized mathematics, astronomy, and medicine.', details: 'During the Abbasid Caliphate, Baghdad’s House of Wisdom nurtured geniuses like Al-Khwarizmi (father of algebra), Ibn Sina (whose medical canon guided Europe for centuries), and Ibn al-Haytham (pioneer of optics).' },
+      { id: 'medieval-india-china-japan', era: 'medieval', eraLabel: 'Medieval', region: 'Asia', date: '618 – 1644 CE', sortYear: 1200, title: 'Chola, Mughals, Tang/Song China & Samurai Japan', subtitle: 'Golden ages of maritime trade, printing, poetry, and Bushido', img: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1000&q=80', caption: 'The Taj Mahal, jewel of Mughal architecture in Agra, India.', summary: 'Asia led the medieval world in wealth, naval power, and technological breakthroughs like paper money, movable type, and gunpowder.', details: 'India saw the naval Chola Empire, Delhi Sultanate, Vijayanagara, and Mughal golden age. China’s Tang and Song dynasties invented printing and the compass, followed by Kublai Khan’s Yuan and Zheng He’s Ming treasure fleets. In Japan, the refined Heian court gave way to Samurai shogunates and Zen culture.' },
+      { id: 'mongol-renaissance', era: 'medieval', eraLabel: 'Medieval', region: 'Global', date: '1206 – 1550 CE', sortYear: 1350, title: 'The Mongol Empire & the European Renaissance', subtitle: 'Largest land empire in history followed by a rebirth of art', img: 'https://images.unsplash.com/photo-1543857778-c4a1a3e0b2eb?auto=format&fit=crop&w=1000&q=80', caption: 'Renaissance artistry and humanism blossoming across Italy.', summary: 'Genghis Khan forged the largest contiguous land empire, reconnecting Eurasia, just before Italy sparked the Renaissance.', details: 'The Pax Mongolica reopened the Silk Road between China and Europe. In 14th–16th century Italy, patrons like the Medici supported Leonardo da Vinci, Michelangelo, and Galileo, while Gutenberg’s printing press revolutionized literacy across Europe.' },
+
+      // --- MODERN ---
+      { id: 'exploration-industrial', era: 'modern', eraLabel: 'Modern', region: 'Global', date: '1492 – 1900 CE', sortYear: 1760, title: 'Age of Exploration, Enlightenment & Industrial Revolution', subtitle: 'Oceanic voyages, human rights, steam engines, and factories', img: 'https://images.unsplash.com/photo-1513828583688-c52646db42da?auto=format&fit=crop&w=1000&q=80', caption: 'Industrial-era engineering that transformed human civilization.', summary: 'Global maritime voyages connected every continent, followed by Enlightenment democracy and the mechanization of industry.', details: 'Following Columbus, Vasco da Gama, and Magellan, European powers built global trade empires. Enlightenment thinkers inspired the American and French Revolutions. Starting in Britain around 1760, steam engines, railways, and electricity revolutionized travel, manufacturing, and daily life.' },
+      { id: 'world-wars-modern', era: 'modern', eraLabel: 'Modern', region: 'Global', date: '1914 – 1945 CE', sortYear: 1942, title: 'World War I & World War II', subtitle: 'Two global conflicts that ended old empires and birthed the UN', img: 'https://images.unsplash.com/photo-1521295121783-8a321d551ad2?auto=format&fit=crop&w=1000&q=80', caption: 'The global stage permanently reshaped by 20th-century wars.', summary: 'Industrialized warfare devastated Europe and Asia, collapsed dynastic empires, and prompted the founding of the United Nations in 1945.', details: 'WWI (1914–1918) brought trench warfare and toppled the Ottoman, Russian, German, and Austro-Hungarian empires. WWII (1939–1945) was history’s deadliest conflict, ending with the defeat of the Axis powers and the dawn of the atomic age.' },
+      { id: 'cold-war-space', era: 'modern', eraLabel: 'Modern', region: 'Global', date: '1947 – 1991 CE', sortYear: 1969, title: 'The Cold War: USA vs USSR, Space Race & Berlin Wall', subtitle: 'Ideological rivalry, Cuban Missile Crisis, and Moon landings', img: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1000&q=80', caption: 'Planet Earth viewed from space during the era of global superpowers.', summary: 'For four decades the United States and Soviet Union competed in nuclear deterrence, proxy conflicts, diplomacy, and space exploration.', details: 'Following WWII, Europe was divided by the Iron Curtain and the Berlin Wall (1961–1989). The Cuban Missile Crisis (1962) brought the world closest to nuclear war. Simultaneously, the Space Race put Yuri Gagarin in orbit (1961) and Neil Armstrong on the Moon (1969). Meanwhile, India and other nations championed the Non-Aligned Movement during global decolonization.' },
+      { id: 'digital-age', era: 'modern', eraLabel: 'Modern', region: 'Global', date: '1991 – 2026 CE', sortYear: 2026, title: 'Decolonization & The Digital / AI Age', subtitle: 'Internet connectivity, globalized economies, and artificial intelligence', img: 'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1000&q=80', caption: 'Illuminated modern skyline symbolizing the interconnected digital era.', summary: 'Personal computers, the internet, smartphones, and artificial intelligence have united humanity into an instant global network.', details: 'As newly independent nations across Asia and Africa grew into major economic hubs, the rise of the World Wide Web, renewable energy, biotechnology, and AI transformed how humans work, learn, and explore the cosmos.' }
+    ];
+
+    const COUNTRIES_DATA = {
+      india: {
+        name: 'India',
+        continent: 'Asia',
+        tagline: 'From the Indus Valley to the Digital & Space Age',
+        heroImg: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1200&q=80',
+        intro: 'One of the world’s oldest continuous civilizations, India gave humanity urban sanitation, zero, chess, Buddhism, Hinduism, Jainism, and monumental architecture spanning five millennia.',
+        steps: [
+          { era: 'Ancient', date: '2600 – 1500 BCE', title: 'Indus Valley & Vedic Period', text: 'Planned cities like Harappa and Mohenjo-daro featured brick drainage and granaries, followed by the Vedic Age composing the earliest Sanskrit hymns and philosophies.' },
+          { era: 'Ancient', date: '322 BCE – 550 CE', title: 'Maurya (Ashoka) & Gupta Golden Age', text: 'Chandragupta Maurya unified the subcontinent; Emperor Ashoka spread Buddhism after the Kalinga War. Later, the Gupta Empire birthed Aryabhata’s zero and classical Sanskrit literature.' },
+          { era: 'Medieval', date: '850 – 1707 CE', title: 'Chola Dynasty, Delhi Sultanate & Mughals', text: 'The Cholas ruled Indian Ocean trade and built Brihadeeswarar Temple. After the Delhi Sultanate and Vijayanagara Empire, the Mughal Empire under Akbar and Shah Jahan raised the Taj Mahal.' },
+          { era: 'Modern', date: '1857 – 2026 CE', title: 'British Raj & Independence Movement', text: 'Following the 1857 Revolt, Mahatma Gandhi, Subhas Chandra Bose, and Jawaharlal Nehru led a historic struggle to achieve Independence in 1947. Today India is the world’s largest democracy and a spacefaring tech power.' }
+        ],
+        notable: ['Taj Mahal', 'Concept of Zero', 'Arthashastra', 'Chola Bronzes', 'ISRO Chandrayaan & Mangalyaan']
+      },
+      china: {
+        name: 'China',
+        continent: 'Asia',
+        tagline: 'Five Millennia of Dynasties & Global Innovation',
+        heroImg: 'https://images.unsplash.com/photo-1508804185872-d7badad00f7d?auto=format&fit=crop&w=1200&q=80',
+        intro: 'Along the Yellow and Yangtze rivers rose successive dynasties that invented paper, printing, gunpowder, and the compass—and connected Eurasia via the Silk Road.',
+        steps: [
+          { era: 'Ancient', date: '1600 – 256 BCE', title: 'Shang & Zhou Dynasties', text: 'Oracle bone script, intricate bronze vessels, the Mandate of Heaven, and the philosophical teachings of Confucius and Laozi.' },
+          { era: 'Ancient', date: '221 BCE – 220 CE', title: 'Qin Shi Huang & Han Dynasty', text: 'China’s first emperor built the Terracotta Army and linked the Great Wall. The Han Dynasty invented paper and opened the Silk Road to Rome.' },
+          { era: 'Medieval', date: '618 – 1644 CE', title: 'Tang, Song, Yuan & Ming Dynasties', text: 'A golden age of poetry, movable type printing, compasses, the Forbidden City in Beijing, and Admiral Zheng He’s massive treasure fleets.' },
+          { era: 'Modern', date: '1644 – 2026 CE', title: 'Qing Dynasty, Republic & Modern China', text: 'After the fall of the last emperor in 1911 and the founding of the People’s Republic in 1949, rapid reforms transformed China into a leading global industrial and tech economy.' }
+        ],
+        notable: ['Great Wall of China', 'Terracotta Army', 'Forbidden City', 'Paper & Printing', 'Gunpowder & Compass']
+      },
+      france: {
+        name: 'France',
+        continent: 'Europe',
+        tagline: 'Kings, Revolution, Napoleon & Cultural Splendor',
+        heroImg: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1200&q=80',
+        intro: 'From Roman Gaul and Charlemagne to the Sun King Louis XIV, the explosive French Revolution of 1789, and Napoleon Bonaparte’s European campaigns, France reshaped modern democracy and culture.',
+        steps: [
+          { era: 'Ancient', date: '58 BCE – 814 CE', title: 'Roman Gaul & Charlemagne', text: 'Julius Caesar conquered Gaul; centuries later, Charlemagne united much of Western Europe and sparked the Carolingian Renaissance.' },
+          { era: 'Medieval', date: '987 – 1789 CE', title: 'Capetian Kings & Louis XIV (Versailles)', text: 'France built Gothic cathedrals like Notre-Dame, fought the Hundred Years’ War (with Joan of Arc), and reached royal absolutism under the "Sun King" Louis XIV at the Palace of Versailles.' },
+          { era: 'Modern', date: '1789 – 1815 CE', title: 'French Revolution & Napoleon Bonaparte', text: 'Storming the Bastille in 1789 overthrew the monarchy and proclaimed Liberty, Equality, Fraternity. Napoleon Bonaparte then spread the Napoleonic Code across Europe until his final defeat at Waterloo (1815).' },
+          { era: 'Modern', date: '1871 – 2026 CE', title: 'Belle Époque, World Wars & Fifth Republic', text: 'France gifted the world Impressionism, the Eiffel Tower, enduring resilience through WWI and WWII, and became a founding pillar of the modern European Union.' }
+        ],
+        notable: ['Palace of Versailles', 'Napoleonic Code', 'Eiffel Tower', 'Notre-Dame Cathedral', 'Declaration of the Rights of Man']
+      },
+      britain: {
+        name: 'Britain / UK',
+        continent: 'Europe',
+        tagline: 'Magna Carta, Tudors, Industrial Power & Global Reach',
+        heroImg: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1200&q=80',
+        intro: 'From Celtic Britons and Roman walls to the Norman Conquest of 1066, Magna Carta, Shakespeare, and the birthplace of the Industrial Revolution, Britain forged lasting legal and scientific traditions.',
+        steps: [
+          { era: 'Ancient', date: '43 – 1066 CE', title: 'Celtic, Roman Britain, Anglo-Saxons & Vikings', text: 'Romans built Hadrian’s Wall and Londinium, followed by Anglo-Saxon kingdoms and Viking settlements across the island.' },
+          { era: 'Medieval', date: '1066 – 1485 CE', title: 'Norman Conquest & Magna Carta', text: 'William the Conqueror won the Battle of Hastings (1066). In 1215, King John sealed the Magna Carta, laying the foundation for parliamentary democracy and the rule of law.' },
+          { era: 'Modern', date: '1485 – 1901 CE', title: 'Tudors, Elizabeth I & Industrial Revolution', text: 'Elizabeth I’s golden age fostered William Shakespeare and global voyages. By the 1760s, Britain sparked the Industrial Revolution and built the vast British Empire.' },
+          { era: 'Modern', date: '1914 – 2026 CE', title: 'World Wars & Modern United Kingdom', text: 'Britain stood resilient during WWII under Winston Churchill, helped create the UN, introduced the NHS, and remains a leading center of science, finance, and culture.' }
+        ],
+        notable: ['Magna Carta (1215)', 'Works of Shakespeare', 'Steam Engine', 'Newton’s Principia', 'Stonehenge']
+      },
+      russia: {
+        name: 'Russia',
+        continent: 'Europe & Asia',
+        tagline: 'Tsars, Revolution, Space Pioneers & Eurasian Power',
+        heroImg: 'https://images.unsplash.com/photo-1513326738677-b964603b136d?auto=format&fit=crop&w=1200&q=80',
+        intro: 'Spanning eleven time zones, Russia’s history stretches from medieval Kievan Rus’ and the Romanov Tsars to the 1917 Russian Revolution, the Space Race, and the modern Russian Federation.',
+        steps: [
+          { era: 'Medieval', date: '882 – 1584 CE', title: 'Kievan Rus’, Mongol Yoke & Ivan the Terrible', text: 'Kievan Rus’ adopted Orthodox Christianity; after two centuries of Mongol tribute, Moscow rose under Ivan III and Ivan IV (Ivan the Terrible), Russia’s first Tsar.' },
+          { era: 'Modern', date: '1613 – 1917 CE', title: 'Romanov Dynasty: Peter & Catherine the Great', text: 'Peter the Great modernized Russia and founded St. Petersburg; Catherine the Great expanded its borders and patronized Enlightenment arts and literature.' },
+          { era: 'Modern', date: '1917 – 1991 CE', title: 'Russian Revolution, Soviet Union & Cold War', text: 'Vladimir Lenin led the 1917 Bolshevik Revolution. The Soviet Union fought decisively on the Eastern Front in WWII, launched Sputnik (1957) and Yuri Gagarin (1961), and dissolved in 1991.' },
+          { era: 'Modern', date: '1991 – 2026 CE', title: 'Modern Russian Federation', text: 'Transitioning from the Soviet era, modern Russia continues to play a major geopolitical role while preserving iconic traditions in ballet, classical music, and literature.' }
+        ],
+        notable: ['St. Basil’s Cathedral', 'War and Peace (Tolstoy)', 'Sputnik 1 (1957)', 'Yuri Gagarin First Spaceflight', 'Hermitage Museum']
+      },
+      japan: {
+        name: 'Japan',
+        continent: 'Asia',
+        tagline: 'Samurai Honor, Meiji Mastery & Futuristic Innovation',
+        heroImg: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&q=80',
+        intro: 'An island nation that uniquely harmonizes ancient Shinto and Zen traditions with world-leading robotics, high-speed rail, and pop culture.',
+        steps: [
+          { era: 'Ancient', date: '14,000 BCE – 538 CE', title: 'Jōmon, Yayoi & Kofun Periods', text: 'Cord-marked Jōmon pottery, Yayoi wet-rice farming, and massive keyhole burial mounds of the early Yamato court.' },
+          { era: 'Medieval', date: '710 – 1603 CE', title: 'Nara, Heian Court & Samurai Shogunates', text: 'Heian Kyoto birthed the world’s first novel ("The Tale of Genji"), before power shifted to Kamakura and Sengoku Samurai governed by Bushido.' },
+          { era: 'Modern', date: '1603 – 1945 CE', title: 'Tokugawa Shogunate & Meiji Restoration', text: 'Tokugawa Japan enjoyed 250 years of peace and arts (woodblock prints, haiku). The 1868 Meiji Restoration rapidly industrialized Japan into a modern power.' },
+          { era: 'Modern', date: '1945 – 2026 CE', title: 'Post-War Economic Miracle', text: 'Rebuilding after WWII, Japan pioneered the Shinkansen bullet train, precision electronics, robotics, and globally beloved animation.' }
+        ],
+        notable: ['The Tale of Genji', 'Himeji Castle', 'The Great Wave off Kanagawa', 'Shinkansen Bullet Train', 'Zen Gardens']
+      },
+      usa: {
+        name: 'USA & Americas',
+        continent: 'North & South America',
+        tagline: 'Ancient Pyramids, Revolution & the Space Age',
+        heroImg: 'https://images.unsplash.com/photo-1485738422979-f5c462d49f74?auto=format&fit=crop&w=1200&q=80',
+        intro: 'From the mathematical Maya, Aztec, and Inca empires to the 1776 American Revolution, Civil War, and Apollo 11 Moon landing, the Americas continually reshaped global history.',
+        steps: [
+          { era: 'Ancient', date: '1500 BCE – 1533 CE', title: 'Maya, Aztec & Inca Civilizations', text: 'The Maya built astronomical pyramids; the Aztecs raised Tenochtitlan on a lake island; the Inca connected the Andes including Machu Picchu.' },
+          { era: 'Modern', date: '1492 – 1783 CE', title: '1492 Contact & American Revolution', text: 'European colonization transformed the hemisphere. In 1776, thirteen colonies declared independence, establishing the US Constitution and democratic republic.' },
+          { era: 'Modern', date: '1861 – 1945 CE', title: 'Civil War, Industrial Rise & World Wars', text: 'The Civil War (1861–1865) preserved the Union and ended slavery. Rapid industrialization made the US a global economic and military superpower.' },
+          { era: 'Modern', date: '1945 – 2026 CE', title: 'Cold War Superpower, Moon Landing & Digital Era', text: 'Apollo 11 landed humans on the Moon in 1969, while Silicon Valley catalyzed personal computing, the internet, and modern artificial intelligence.' }
+        ],
+        notable: ['Machu Picchu', 'US Constitution (1787)', 'Apollo 11 Moon Landing', 'Statue of Liberty', 'Personal Computer & Internet']
+      },
+      regions: {
+        name: 'Other Continents & Regions',
+        continent: 'Africa, Middle East, South America & Oceania',
+        tagline: 'Global Heritage Beyond the Great Powers',
+        heroImg: 'https://images.unsplash.com/photo-1526392060635-9d6019884377?auto=format&fit=crop&w=1200&q=80',
+        intro: 'Human history belongs to every continent—from Africa’s golden kingdoms and Persia’s royal roads to South America’s liberators and Australia’s ancient Aboriginal Dreamtime.',
+        steps: [
+          { era: 'Ancient', date: '2500 BCE – 1600 CE', title: 'Africa: Kush, Mali (Mansa Musa) & Great Zimbabwe', text: 'Nubia’s Kingdom of Kush built hundreds of pyramids. West Africa’s Mali Empire made Timbuktu a beacon of wealth and scholarship under Mansa Musa.' },
+          { era: 'Ancient', date: '550 BCE – 1922 CE', title: 'Middle East: Persia & Ottoman Empire', text: 'Cyrus the Great’s Persian Empire championed tolerance and the Royal Road; later, the Ottoman Empire spanned three continents for six centuries.' },
+          { era: 'Modern', date: '1810 – 2026 CE', title: 'South America: Liberation & Modern Growth', text: 'Led by Simón Bolívar and José de San Martín, nations across South America won independence and built vibrant cultural democracies.' },
+          { era: 'Ancient', date: '50,000 BCE – 2026 CE', title: 'Oceania & Australia', text: 'Aboriginal Australians maintain the world’s oldest continuous living culture (50,000+ years), alongside Polynesian master navigators across the Pacific.' }
+        ],
+        notable: ['Great Zimbabwe', 'Timbuktu Manuscripts', 'Persepolis', 'Hagia Sophia', 'Aboriginal Dreamtime Art']
+      }
+    };
+
+    const WORKS_ARCHIVE = [
+      // WARS
+      { id: 'w-punic', type: 'war', title: 'Punic Wars', date: '264 – 146 BCE', region: 'Rome vs Carthage', summary: 'Three colossal wars—including Hannibal’s crossing of the Alps—that gave Rome total dominance of the Mediterranean.', outcome: 'Carthage destroyed; Rome became a superpower.' },
+      { id: 'w-crusades', type: 'war', title: 'The Crusades', date: '1095 – 1291 CE', region: 'Europe & Middle East', summary: 'Series of religious wars over the Holy Land that unexpectedly accelerated trade, science, and cultural exchange between East and West.', outcome: 'Stimulated European trade and Renaissance learning.' },
+      { id: 'w-hyw', type: 'war', title: 'Hundred Years’ War', date: '1337 – 1453 CE', region: 'England vs France', summary: 'Generational struggle for the French throne featuring longbows, cannons, and Joan of Arc rallying French forces.', outcome: 'Strengthened national identities in both France and England.' },
+      { id: 'w-napoleonic', type: 'war', title: 'Napoleonic Wars', date: '1803 – 1815 CE', region: 'France vs Europe', summary: 'Napoleon Bonaparte’s campaigns redrew Europe’s map and spread revolutionary legal reforms before his defeat at Waterloo.', outcome: 'Concert of Europe formed; spread of Napoleonic Code.' },
+      { id: 'w-us-civil', type: 'war', title: 'American Civil War', date: '1861 – 1865 CE', region: 'United States', summary: 'Fought between the Union and Confederacy over secession and slavery under President Abraham Lincoln.', outcome: 'Preserved the United States and abolished slavery.' },
+      { id: 'w-ww1', type: 'war', title: 'World War I', date: '1914 – 1918 CE', region: 'Global', summary: 'Industrialized trench warfare that reshaped Europe and ended four centuries-old empires.', outcome: 'League of Nations formed; collapse of Ottoman/Russian empires.' },
+      { id: 'w-ww2', type: 'war', title: 'World War II', date: '1939 – 1945 CE', region: 'Global', summary: 'History’s deadliest conflict between the Allies and Axis powers across Europe, Africa, and the Pacific.', outcome: 'Defeat of Axis; founding of United Nations (1945).' },
+      { id: 'w-cold', type: 'war', title: 'The Cold War', date: '1947 – 1991 CE', region: 'USA vs USSR', summary: 'Geopolitical rivalry featuring nuclear deterrence, the Cuban Missile Crisis, Berlin Wall, and the Space Race.', outcome: 'Dissolution of Soviet Union; end of bipolar Cold War.' },
+
+      // DYNASTIES
+      { id: 'd-maurya', type: 'dynasty', title: 'Maurya Dynasty', date: '322 – 185 BCE', region: 'India', summary: 'First pan-Indian empire, founded by Chandragupta Maurya and immortalized by Emperor Ashoka’s edicts.', outcome: 'Unified India and spread Buddhism across Asia.' },
+      { id: 'd-mughal', type: 'dynasty', title: 'Mughal Dynasty', date: '1526 – 1857 CE', region: 'India', summary: 'Renowned for Indo-Islamic architecture, painting, administration under Akbar, and the Taj Mahal.', outcome: 'Shaped South Asian art, cuisine, and architecture.' },
+      { id: 'd-han', type: 'dynasty', title: 'Han Dynasty', date: '202 BCE – 220 CE', region: 'China', summary: 'China’s foundational golden age that invented paper, established Confucian exams, and opened the Silk Road.', outcome: 'Named the majority Han ethnic identity of China.' },
+      { id: 'd-tang', type: 'dynasty', title: 'Tang Dynasty', date: '618 – 907 CE', region: 'China', summary: 'Cosmopolitan golden age of poetry (Li Bai, Du Fu), woodblock printing, and Silk Road prosperity.', outcome: 'Peak of medieval Chinese cultural influence.' },
+      { id: 'd-romanov', type: 'dynasty', title: 'Romanov Dynasty', date: '1613 – 1917 CE', region: 'Russia', summary: 'Ruled Russia for 300 years, including modernizers Peter the Great and Catherine the Great.', outcome: 'Built the Russian Empire until the 1917 Revolution.' },
+      { id: 'd-tudor', type: 'dynasty', title: 'Tudor Dynasty', date: '1485 – 1603 CE', region: 'England / UK', summary: 'Transformative rulers including Henry VIII and Elizabeth I, fostering Shakespeare and maritime exploration.', outcome: 'Laid groundwork for modern Britain.' },
+      { id: 'd-bourbon', type: 'dynasty', title: 'Bourbon Dynasty', date: '1589 – 1792 CE', region: 'France', summary: 'House of Louis XIV, who built Versailles and epitomized European royal absolutism.', outcome: 'Overthrown by the French Revolution of 1789.' },
+      { id: 'd-tokugawa', type: 'dynasty', title: 'Tokugawa Shogunate', date: '1603 – 1868 CE', region: 'Japan', summary: 'Unified feudal Japan from Edo (Tokyo), fostering 250 years of peace, theater, and woodblock art.', outcome: 'Ended with the 1868 Meiji Restoration.' },
+
+      // NOTABLE WORKS
+      { id: 'n-pyramids', type: 'work', title: 'Great Pyramids of Giza', date: 'c. 2560 BCE', region: 'Egypt', summary: 'Monumental limestone tombs for Pharaohs Khufu, Khafre, and Menkaure—the only surviving Ancient Wonder.', outcome: 'Enduring pinnacle of ancient engineering.' },
+      { id: 'n-greatwall', type: 'work', title: 'The Great Wall of China', date: '7th c. BCE – 1644 CE', region: 'China', summary: 'Series of fortifications stretching thousands of miles across northern China to guard Silk Road borders.', outcome: 'World’s largest man-made defensive structure.' },
+      { id: 'n-taj', type: 'work', title: 'Taj Mahal', date: '1632 – 1653 CE', region: 'India', summary: 'White marble mausoleum commissioned by Emperor Shah Jahan in Agra as a timeless symbol of love.', outcome: 'UNESCO World Heritage icon of Mughal symmetry.' },
+      { id: 'n-colosseum', type: 'work', title: 'The Colosseum', date: '70 – 80 CE', region: 'Italy / Rome', summary: 'Massive stone amphitheater seating 50,000+ spectators for Roman games and public spectacles.', outcome: 'Masterpiece of Roman concrete and arch engineering.' },
+      { id: 'n-monalisa', type: 'work', title: 'Mona Lisa', date: 'c. 1503 – 1519 CE', region: 'Italy / France', summary: 'Leonardo da Vinci’s enigmatic Renaissance portrait housed at the Louvre in Paris.', outcome: 'Most famous painting in world history.' },
+      { id: 'n-press', type: 'work', title: 'Gutenberg Printing Press', date: 'c. 1440 CE', region: 'Germany / Europe', summary: 'Movable-type printing press that slashed book costs and unleashed mass literacy and scientific debate.', outcome: 'Catalyzed Renaissance, Reformation & Science.' },
+      { id: 'n-steam', type: 'work', title: 'Steam Engine (James Watt)', date: '1769 CE', region: 'Britain / UK', summary: 'Efficient coal-powered engine that drove textile mills, locomotives, and steamships.', outcome: 'Powered the Industrial Revolution.' },
+      { id: 'n-relativity', type: 'work', title: 'Theory of Relativity', date: '1905 / 1915 CE', region: 'Germany / Global', summary: 'Albert Einstein’s breakthrough uniting space, time, and gravity (E = mc²).', outcome: 'Foundation of modern astrophysics and GPS tech.' }
+    ];
+
+    const PAGE_ORDER = [
+      { id: 'home', label: 'Home' },
+      { id: 'origins', label: 'Origins & Evolution' },
+      { id: 'ancient', label: 'Ancient History' },
+      { id: 'medieval', label: 'Medieval History' },
+      { id: 'modern', label: 'Modern History' },
+      { id: 'countries', label: 'Countries Hub' },
+      { id: 'works', label: 'Wars, Dynasties & Works' },
+      { id: 'timeline', label: 'Interactive Timeline' }
+    ];
+
+    // =========================================================================
+    // 3. STATE & NAVIGATION
+    // =========================================================================
+    let currentPage = 'home';
+    let currentCountry = 'india';
+    let worksFilter = 'all';
+    let timelineEra = 'all';
+
+    function navigateTo(pageId) {
+      currentPage = pageId;
+      render();
+      updateNav();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function navigateToCountry(key) {
+      currentCountry = key;
+      currentPage = 'countries';
+      render();
+      updateNav();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNav() {
+      document.querySelectorAll('[data-nav]').forEach(el => {
+        el.classList.toggle('active', el.dataset.nav === currentPage);
+      });
+    }
+
+    function toggleMobileMenu(force) {
+      const m = document.getElementById('mobileMenu');
+      m.classList.toggle('hidden', typeof force === 'boolean' ? !force : undefined);
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      const icon = document.getElementById('themeIcon');
+      if (icon) icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+      try { localStorage.setItem('chronos_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    // Restore theme preference safely
+    try {
+      if (localStorage.getItem('chronos_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+
+    // =========================================================================
+    // 4. MODAL
+    // =========================================================================
+    function openModal(item) {
+      const modal = document.getElementById('detailModal');
+      const body = document.getElementById('modalBody');
+      body.innerHTML = `
+        ${item.img ? `
+          <div class="relative h-56 sm:h-72 bg-stone-900 rounded-t-2xl overflow-hidden">
+            ${imgTag(item.img, item.title)}
+            <div class="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/30 to-transparent"></div>
+            <div class="absolute bottom-5 left-6 right-6 text-white">
+              <span class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amberAccent text-white">${item.tag || item.eraLabel || ''}</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold mt-2">${item.title}</h2>
+              <p class="text-goldSoft text-sm font-medium">${item.date}</p>
+            </div>
+          </div>
+        ` : `
+          <div class="p-6 sm:p-8 border-b border-amberAccent/20 dark:border-archivalBorder bg-parchmentDark/50 dark:bg-stone-900/60 rounded-t-2xl">
+            <span class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amberAccent text-white">${item.tag || ''}</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-stone-900 dark:text-amber-100 mt-3">${item.title}</h2>
+            <p class="text-amberAccent dark:text-goldSoft text-sm font-semibold mt-1">${item.date} • ${item.region || ''}</p>
+          </div>
+        `}
+        <div class="p-6 sm:p-8 space-y-4">
+          <p class="text-base sm:text-lg text-ink dark:text-stone-100 leading-relaxed drop-cap">${item.summary}</p>
+          ${item.details ? `<p class="text-sm sm:text-base text-inkMuted dark:text-stone-300 leading-relaxed">${item.details}</p>` : ''}
+          ${item.outcome ? `<div class="p-4 rounded-xl bg-parchmentDark/70 dark:bg-stone-900/80 border-l-4 border-amberAccent text-sm"><strong class="text-stone-900 dark:text-goldSoft">Historical Impact / Outcome:</strong> <span class="text-inkMuted dark:text-stone-300">${item.outcome}</span></div>` : ''}
+          <div class="pt-4 flex justify-end">
+            <button onclick="closeModal()" class="px-5 py-2.5 rounded-lg bg-stone-900 dark:bg-amberAccent text-white font-semibold text-sm hover:opacity-90 transition">Close</button>
+          </div>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function openEraModal(id) {
+      const e = ERA_ENTRIES.find(x => x.id === id);
+      if (e) openModal({ ...e, tag: `${e.eraLabel} • ${e.region}` });
+    }
+
+    function openWorkModal(id) {
+      const w = WORKS_ARCHIVE.find(x => x.id === id);
+      if (w) openModal({ ...w, tag: w.type.toUpperCase() });
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    // =========================================================================
+    // 5. SHARED COMPONENTS
+    // =========================================================================
+    function pageBanner(kicker, title, subtitle, img) {
+      return `
+        <section class="relative bg-stone-950 text-white overflow-hidden">
+          <div class="absolute inset-0 opacity-35">${imgTag(img, title)}</div>
+          <div class="absolute inset-0 bg-gradient-to-r from-stone-950/95 via-stone-950/80 to-stone-950/50"></div>
+          <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+            <div class="flex items-center gap-2 text-xs text-goldSoft mb-4">
+              <button onclick="navigateTo('home')" class="hover:underline">Home</button>
+              <i class="fa-solid fa-chevron-right text-[10px]"></i>
+              <span class="text-stone-200">${kicker}</span>
+            </div>
+            <p class="font-display text-goldSoft tracking-[0.2em] text-xs uppercase mb-2">${kicker}</p>
+            <h1 class="font-display text-3xl sm:text-5xl font-bold leading-tight max-w-3xl mb-3">${title}</h1>
+            <p class="text-stone-200 text-base sm:text-lg max-w-2xl leading-relaxed">${subtitle}</p>
+          </div>
+        </section>
+      `;
+    }
+
+    function chapterFooter(pageId) {
+      const idx = PAGE_ORDER.findIndex(p => p.id === pageId);
+      const prev = idx > 0 ? PAGE_ORDER[idx - 1] : null;
+      const next = idx < PAGE_ORDER.length - 1 ? PAGE_ORDER[idx + 1] : null;
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 mt-6 border-t border-amberAccent/20 dark:border-archivalBorder">
+          <div class="flex flex-col sm:flex-row justify-between gap-4">
+            ${prev ? `
+              <button onclick="navigateTo('${prev.id}')" class="px-5 py-3.5 rounded-xl bg-white dark:bg-archivalCard border border-amberAccent/25 dark:border-archivalBorder hover:border-amberAccent text-left flex items-center gap-3 transition shadow-sm">
+                <i class="fa-solid fa-arrow-left text-amberAccent"></i>
+                <div>
+                  <span class="text-[10px] uppercase tracking-widest text-inkMuted dark:text-stone-400 block">Previous Chapter</span>
+                  <span class="font-serif font-semibold text-stone-900 dark:text-white">${prev.label}</span>
+                </div>
+              </button>` : '<div></div>'}
+            ${next ? `
+              <button onclick="navigateTo('${next.id}')" class="px-5 py-3.5 rounded-xl bg-stone-900 dark:bg-amberAccent text-white hover:opacity-90 text-right flex items-center justify-end gap-3 transition shadow-sm">
+                <div>
+                  <span class="text-[10px] uppercase tracking-widest opacity-80 block">Next Chapter</span>
+                  <span class="font-serif font-semibold">${next.label}</span>
+                </div>
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>` : '<div></div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. PAGE RENDERERS
+    // =========================================================================
+    function renderHome() {
+      const eras = [
+        { id: 'origins', icon: 'fa-earth-americas', title: 'Origins & Evolution', date: '13.8B – 4,000 BCE', desc: 'Big Bang, Earth’s formation, Pangaea, dinosaurs, Homo sapiens & farming.' },
+        { id: 'ancient', icon: 'fa-monument', title: 'Ancient History', date: '3500 BCE – 550 CE', desc: 'Mesopotamia, Egypt, Indus Valley, Maurya, China, Greece & Rome.' },
+        { id: 'medieval', icon: 'fa-chess-rook', title: 'Medieval History', date: '476 – 1644 CE', desc: 'Byzantium, Islamic Golden Age, Cholas, Mughals, Samurai & Mongols.' },
+        { id: 'modern', icon: 'fa-rocket', title: 'Modern History', date: '1492 – 2026 CE', desc: 'Revolutions, Industrial Age, World Wars, Cold War & AI.' }
+      ];
+
+      return `
+        <div class="page-view">
+          <!-- Hero -->
+          <section class="relative bg-stone-950 text-white min-h-[78vh] flex items-center overflow-hidden">
+            <div class="absolute inset-0 opacity-40">${imgTag('https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=1600&q=80', 'Pyramids of Giza')}</div>
+            <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/65 to-stone-950/40"></div>
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
+              <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amberAccent/25 border border-goldSoft/50 text-goldSoft text-xs font-semibold tracking-[0.2em] uppercase mb-6">
+                <i class="fa-solid fa-scroll text-[10px]"></i> The Grand Encyclopedia of Human History
+              </span>
+              <h1 class="font-display text-4xl sm:text-6xl lg:text-7xl font-bold leading-[1.08] mb-6">
+                CHRONOS:<br><span class="text-goldSoft">4.5 Billion Years</span><br>of Earth & Humanity
+              </h1>
+              <p class="text-stone-200 text-base sm:text-xl max-w-2xl mx-auto leading-relaxed mb-10 font-light">
+                Explore step-by-step stories of India, China, France, Napoleon, Britain, Russia, Japan, the Americas, every major war, dynasty, and cultural masterpiece.
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-4">
+                <button onclick="navigateTo('origins')" class="px-8 py-4 rounded-xl bg-amberAccent hover:bg-amberLight text-white font-semibold shadow-lg transition inline-flex items-center gap-2">
+                  Start from the Beginning <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                <button onclick="navigateTo('countries')" class="px-8 py-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semibold backdrop-blur-sm transition inline-flex items-center gap-2">
+                  <i class="fa-solid fa-flag"></i> Countries Full History
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Era Overview Cards -->
+          <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+              <span class="text-amberAccent dark:text-goldSoft font-display tracking-[0.22em] text-xs uppercase font-semibold">Four Great Eras</span>
+              <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2 mb-3">Journey Through Time</h2>
+              <div class="gold-rule w-28 mx-auto"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              ${eras.map(e => `
+                <button onclick="navigateTo('${e.id}')" class="bg-white dark:bg-archivalCard rounded-2xl p-6 border border-amberAccent/20 dark:border-archivalBorder shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all text-left flex flex-col group">
+                  <div class="w-12 h-12 rounded-xl bg-parchmentDark dark:bg-stone-800 text-amberAccent dark:text-goldSoft flex items-center justify-center text-xl mb-5 group-hover:bg-amberAccent group-hover:text-white transition-colors">
+                    <i class="fa-solid ${e.icon}"></i>
+                  </div>
+                  <span class="text-[11px] font-bold uppercase tracking-widest text-amberAccent dark:text-goldSoft mb-1">${e.date}</span>
+                  <h3 class="font-serif text-xl font-bold mb-2">${e.title}</h3>
+                  <p class="text-sm text-inkMuted dark:text-stone-300 leading-relaxed flex-grow">${e.desc}</p>
+                  <span class="mt-5 text-sm font-semibold text-amberAccent dark:text-goldSoft inline-flex items-center gap-2">Explore Era <i class="fa-solid fa-arrow-right text-xs"></i></span>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Featured Countries Deep-Dives -->
+          <section class="bg-parchmentDark/60 dark:bg-stone-900/50 border-y border-amberAccent/15 dark:border-archivalBorder py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                <div>
+                  <span class="text-amberAccent dark:text-goldSoft font-display tracking-[0.22em] text-xs uppercase font-semibold">Nations & Civilizations</span>
+                  <h2 class="font-display text-3xl sm:text-4xl font-bold mt-1">Featured Country Histories</h2>
+                </div>
+                <button onclick="navigateTo('countries')" class="text-sm font-semibold text-amberAccent dark:text-goldSoft hover:underline inline-flex items-center gap-1.5">View All Countries <i class="fa-solid fa-arrow-right"></i></button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                ${Object.entries(COUNTRIES_DATA).map(([key, c]) => `
+                  <button onclick="navigateToCountry('${key}')" class="relative h-56 rounded-2xl overflow-hidden group text-left shadow-md img-zoom bg-stone-900">
+                    ${imgTag(c.heroImg, c.name)}
+                    <div class="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/40 to-transparent"></div>
+                    <div class="absolute bottom-4 left-4 right-4 text-white">
+                      <span class="text-[10px] uppercase tracking-widest text-goldSoft font-semibold">${c.continent}</span>
+                      <h3 class="font-display text-xl font-bold">${c.name}</h3>
+                      <p class="text-xs text-stone-200 line-clamp-1">${c.tagline}</p>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+
+          <!-- Story of the Day -->
+          <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="bg-white dark:bg-archivalCard rounded-3xl border border-amberAccent/25 dark:border-archivalBorder shadow-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+              <div class="lg:col-span-5 h-64 lg:h-auto relative bg-stone-900 img-zoom">
+                ${imgTag('https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1000&q=80', 'French Revolution & Napoleon')}
+              </div>
+              <div class="lg:col-span-7 p-8 sm:p-10 flex flex-col justify-center">
+                <span class="text-xs font-bold uppercase tracking-[0.2em] text-amberAccent dark:text-goldSoft mb-2">Story of the Day • Europe</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold mb-3">From the French Revolution to Napoleon’s Empire</h2>
+                <p class="text-inkMuted dark:text-stone-300 leading-relaxed mb-6 drop-cap">
+                  In 1789, the storming of the Bastille ignited a revolution that toppled centuries of monarchy and proclaimed universal human rights. Out of the turbulence rose Napoleon Bonaparte, whose military genius and Napoleonic Code permanently reshaped European law and borders.
+                </p>
+                <div class="flex flex-wrap gap-3">
+                  <button onclick="navigateToCountry('france')" class="px-5 py-2.5 rounded-lg bg-amberAccent hover:bg-amberLight text-white font-semibold text-sm transition">Read France’s Full History</button>
+                  <button onclick="openWorkModal('w-napoleonic')" class="px-5 py-2.5 rounded-lg border border-amberAccent/40 font-semibold text-sm hover:bg-parchmentDark dark:hover:bg-stone-800 transition">Napoleonic Wars Brief</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderEra(eraId, kicker, title, subtitle, img) {
+      const items = ERA_ENTRIES.filter(e => e.era === eraId);
+      return `
+        <div class="page-view">
+          ${pageBanner(kicker, title, subtitle, img)}
+          <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div class="relative border-l-2 border-amberAccent/40 pl-6 sm:pl-10 space-y-12 ml-2">
+              ${items.map((e, i) => `
+                <article class="relative bg-white dark:bg-archivalCard rounded-2xl border border-amberAccent/20 dark:border-archivalBorder shadow-sm hover:shadow-xl transition overflow-hidden img-zoom">
+                  <div class="absolute -left-[33px] sm:-left-[49px] top-8 w-4 h-4 rounded-full bg-amberAccent border-4 border-parchment dark:border-archivalBg"></div>
+                  <div class="grid grid-cols-1 md:grid-cols-12">
+                    <div class="md:col-span-5 h-56 md:h-auto relative bg-stone-900">
+                      ${imgTag(e.img, e.title)}
+                      <span class="absolute bottom-2 left-2 right-2 text-[10px] text-stone-200 bg-stone-950/65 px-2.5 py-1 rounded backdrop-blur-sm">${e.caption}</span>
+                    </div>
+                    <div class="md:col-span-7 p-6 sm:p-8 flex flex-col justify-center">
+                      <span class="text-xs font-bold uppercase tracking-widest text-amberAccent dark:text-goldSoft mb-1">Step ${i + 1} • ${e.date}</span>
+                      <h2 class="font-serif text-2xl font-bold mb-1.5">${e.title}</h2>
+                      <p class="text-xs uppercase tracking-wider text-inkMuted dark:text-stone-400 font-semibold mb-3">${e.subtitle}</p>
+                      <p class="text-sm text-inkMuted dark:text-stone-300 leading-relaxed mb-5">${e.summary}</p>
+                      <div>
+                        <button onclick="openEraModal('${e.id}')" class="text-sm font-semibold text-amberAccent dark:text-goldSoft hover:underline inline-flex items-center gap-1.5">
+                          Read Full Passage <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          </section>
+          ${chapterFooter(eraId)}
+        </div>
+      `;
+    }
+
+    function renderCountries() {
+      const c = COUNTRIES_DATA[currentCountry] || COUNTRIES_DATA.india;
+      return `
+        <div class="page-view">
+          ${pageBanner('Countries & Nations Hub', 'Complete National Histories', 'Select any nation or region below to read its step-by-step history from Ancient origins through Medieval golden ages to the Modern era.', c.heroImg)}
+          <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <!-- Country Tabs -->
+            <div class="flex flex-wrap gap-2 mb-10">
+              ${Object.entries(COUNTRIES_DATA).map(([key, item]) => `
+                <button onclick="navigateToCountry('${key}')" class="px-4 py-2 rounded-xl text-sm font-semibold transition border ${key === currentCountry ? 'bg-amberAccent text-white border-amberAccent shadow-md' : 'bg-white dark:bg-archivalCard text-ink dark:text-stone-200 border-amberAccent/25 dark:border-archivalBorder hover:border-amberAccent'}">
+                  ${item.name}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Selected Country Overview -->
+            <div class="bg-white dark:bg-archivalCard rounded-3xl border border-amberAccent/25 dark:border-archivalBorder shadow-md overflow-hidden mb-12 grid grid-cols-1 lg:grid-cols-12">
+              <div class="lg:col-span-5 h-64 lg:h-auto bg-stone-900 relative">${imgTag(c.heroImg, c.name)}</div>
+              <div class="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-center">
+                <span class="text-xs font-display tracking-[0.2em] uppercase text-amberAccent dark:text-goldSoft font-semibold">${c.continent}</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold mt-1 mb-2">${c.name}</h2>
+                <p class="font-serif italic text-amberAccent dark:text-goldSoft mb-4">${c.tagline}</p>
+                <p class="text-inkMuted dark:text-stone-300 leading-relaxed mb-6 drop-cap">${c.intro}</p>
+                <div class="flex flex-wrap gap-2">
+                  ${c.notable.map(n => `<span class="px-3 py-1 rounded-full bg-parchmentDark dark:bg-stone-800 text-xs font-semibold border border-amberAccent/20"><i class="fa-solid fa-star text-amberAccent dark:text-goldSoft text-[10px] mr-1"></i>${n}</span>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Step-by-Step Timeline for Country -->
+            <h3 class="font-display text-2xl font-bold mb-6">Step-by-Step History of ${c.name}</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              ${c.steps.map((s, idx) => `
+                <div class="bg-white dark:bg-archivalCard rounded-2xl p-6 border border-amberAccent/20 dark:border-archivalBorder shadow-sm hover:shadow-md transition">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-widest text-amberAccent dark:text-goldSoft">Chapter ${idx + 1} • ${s.date}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-parchmentDark dark:bg-stone-800">${s.era}</span>
+                  </div>
+                  <h4 class="font-serif text-xl font-bold mb-2">${s.title}</h4>
+                  <p class="text-sm text-inkMuted dark:text-stone-300 leading-relaxed">${s.text}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+          ${chapterFooter('countries')}
+        </div>
+      `;
+    }
+
+    function renderWorks() {
+      const filters = [
+        { id: 'all', label: 'All Archives' },
+        { id: 'war', label: 'Major Wars' },
+        { id: 'dynasty', label: 'Great Dynasties' },
+        { id: 'work', label: 'Notable Works & Inventions' }
+      ];
+      const list = worksFilter === 'all' ? WORKS_ARCHIVE : WORKS_ARCHIVE.filter(w => w.type === worksFilter);
+      const badgeColor = t => t === 'war' ? 'bg-red-900/15 text-red-700 dark:text-red-300' : (t === 'dynasty' ? 'bg-amberAccent/15 text-amberAccent dark:text-goldSoft' : 'bg-emerald-900/15 text-emerald-700 dark:text-emerald-300');
+
+      return `
+        <div class="page-view">
+          ${pageBanner('Encyclopedia Gallery', 'Wars, Dynasties & Notable Works', 'Browse decisive conflicts, imperial houses, monumental architecture, literature, and scientific inventions.', 'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1400&q=80')}
+          <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="flex flex-wrap gap-2 mb-10">
+              ${filters.map(f => `
+                <button onclick="worksFilter='${f.id}'; render();" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition ${worksFilter === f.id ? 'bg-amberAccent text-white border-amberAccent shadow-sm' : 'bg-white dark:bg-archivalCard border-amberAccent/25 dark:border-archivalBorder hover:border-amberAccent'}">${f.label}</button>
+              `).join('')}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              ${list.map(w => `
+                <div class="bg-white dark:bg-archivalCard rounded-2xl p-6 border border-amberAccent/20 dark:border-archivalBorder shadow-sm hover:shadow-xl transition flex flex-col">
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${badgeColor(w.type)}">${w.type}</span>
+                    <span class="text-xs font-semibold text-inkMuted dark:text-stone-400">${w.date}</span>
+                  </div>
+                  <h3 class="font-serif text-xl font-bold mb-1">${w.title}</h3>
+                  <p class="text-xs font-semibold text-amberAccent dark:text-goldSoft mb-3">${w.region}</p>
+                  <p class="text-sm text-inkMuted dark:text-stone-300 leading-relaxed flex-grow mb-4">${w.summary}</p>
+                  <button onclick="openWorkModal('${w.id}')" class="text-sm font-semibold text-amberAccent dark:text-goldSoft hover:underline inline-flex items-center gap-1.5 mt-auto">
+                    Inspect Details <i class="fa-solid fa-arrow-right text-xs"></i>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+          ${chapterFooter('works')}
+        </div>
+      `;
+    }
+
+    function renderTimeline() {
+      const combined = [
+        ...ERA_ENTRIES.map(e => ({ id: e.id, kind: 'era', era: e.era, title: e.title, date: e.date, region: e.region, summary: e.summary, sort: e.sortYear })),
+        ...WORKS_ARCHIVE.map(w => ({ id: w.id, kind: 'work', era: w.type, title: w.title, date: w.date, region: w.region, summary: w.summary, sort: parseInt((w.date.match(/-?\d+/) || [0])[0], 10) * (/BCE/i.test(w.date) ? -1 : 1) }))
+      ].sort((a, b) => a.sort - b.sort);
+
+      window._TIMELINE_ITEMS = combined;
+
+      return `
+        <div class="page-view">
+          ${pageBanner('Global Search & Timeline', '4.5 Billion Years at a Glance', 'Search across all historical eras, countries, dynasties, wars, and inventions in real time.', 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1400&q=80')}
+          <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="bg-white dark:bg-archivalCard rounded-2xl p-4 sm:p-6 border border-amberAccent/25 dark:border-archivalBorder shadow-sm mb-8 flex flex-col sm:flex-row gap-4">
+              <div class="relative flex-grow">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-amberAccent"></i>
+                <input id="globalSearch" oninput="filterTimeline()" type="text" placeholder="Search Napoleon, Maurya, Cold War, Taj Mahal, Russia, Samurai..." class="w-full pl-11 pr-4 py-3 rounded-xl border border-amberAccent/30 dark:border-archivalBorder bg-parchment/40 dark:bg-stone-900 focus:outline-none focus:ring-2 focus:ring-amberAccent/50 text-sm" />
+              </div>
+              <select id="eraDropdown" onchange="filterTimeline()" class="px-4 py-3 rounded-xl border border-amberAccent/30 dark:border-archivalBorder bg-parchment/40 dark:bg-stone-900 text-sm font-medium focus:outline-none">
+                <option value="all">All Categories</option>
+                <option value="origins">Origins & Evolution</option>
+                <option value="ancient">Ancient Era</option>
+                <option value="medieval">Medieval Era</option>
+                <option value="modern">Modern Era</option>
+                <option value="war">Major Wars</option>
+                <option value="dynasty">Great Dynasties</option>
+                <option value="work">Notable Works</option>
+              </select>
+            </div>
+            <div id="timelineResults" class="relative border-l-2 border-amberAccent/40 pl-6 sm:pl-10 space-y-6 ml-2">
+              ${combined.map(buildTimelineCard).join('')}
+            </div>
+          </section>
+          ${chapterFooter('timeline')}
+        </div>
+      `;
+    }
+
+    function buildTimelineCard(item) {
+      const clickFn = item.kind === 'era' ? `openEraModal('${item.id}')` : `openWorkModal('${item.id}')`;
+      return `
+        <div class="relative bg-white dark:bg-archivalCard rounded-2xl p-5 border border-amberAccent/20 dark:border-archivalBorder shadow-sm hover:shadow-md transition">
+          <div class="absolute -left-[33px] sm:-left-[49px] top-6 w-3.5 h-3.5 rounded-full bg-amberAccent border-4 border-parchment dark:border-archivalBg"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <span class="text-xs font-bold uppercase tracking-widest text-amberAccent dark:text-goldSoft">${item.date}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-parchmentDark dark:bg-stone-800">${item.region}</span>
+          </div>
+          <h3 class="font-serif text-lg sm:text-xl font-bold mb-1">${item.title}</h3>
+          <p class="text-sm text-inkMuted dark:text-stone-300 leading-relaxed mb-3">${item.summary}</p>
+          <button onclick="${clickFn}" class="text-sm font-semibold text-amberAccent dark:text-goldSoft hover:underline inline-flex items-center gap-1.5">Read More <i class="fa-solid fa-arrow-right text-xs"></i></button>
+        </div>
+      `;
+    }
+
+    function filterTimeline() {
+      const q = (document.getElementById('globalSearch')?.value || '').toLowerCase().trim();
+      const cat = document.getElementById('eraDropdown')?.value || 'all';
+      const matches = (window._TIMELINE_ITEMS || []).filter(item => {
+        const catOk = cat === 'all' || item.era === cat;
+        const textOk = !q || `${item.title} ${item.date} ${item.region} ${item.summary} ${item.era}`.toLowerCase().includes(q);
+        return catOk && textOk;
+      });
+      const el = document.getElementById('timelineResults');
+      if (el) el.innerHTML = matches.length ? matches.map(buildTimelineCard).join('') : `<p class="italic text-inkMuted dark:text-stone-400 py-8">No entries matched "${q}". Try another keyword.</p>`;
+    }
+
+    // =========================================================================
+    // 7. ROUTER & SCROLL HANDLERS
+    // =========================================================================
+    function render() {
+      const app = document.getElementById('appContent');
+      switch (currentPage) {
+        case 'origins':
+          app.innerHTML = renderEra('origins', 'Origins & Evolution', 'From the Big Bang to Human Civilization', 'Trace 13.8 billion years of cosmic birth, continental drift, dinosaurs, Homo sapiens, and the Neolithic Revolution.', 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1400&q=80');
+          break;
+        case 'ancient':
+          app.innerHTML = renderEra('ancient', 'Ancient History', 'The First Great Empires & Law Codes', 'Mesopotamia, Ancient Egypt, Indus Valley, Maurya & Gupta India, Ancient China, Classical Greece & Rome.', 'https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=1400&q=80');
+          break;
+        case 'medieval':
+          app.innerHTML = renderEra('medieval', 'Medieval History', 'Kingdoms, Golden Ages & Global Trade', 'Byzantium, Islamic Golden Age, Feudal Europe, Cholas & Mughals, Tang/Song China, Samurai Japan & the Renaissance.', 'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1400&q=80');
+          break;
+        case 'modern':
+          app.innerHTML = renderEra('modern', 'Modern History', 'Revolutions, World Wars, Cold War & AI', 'Exploration, Industrialization, World War I & II, the Cold War (USA vs USSR, Space Race, Berlin Wall), and our digital world.', 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1400&q=80');
+          break;
+        case 'countries':
+          app.innerHTML = renderCountries();
+          break;
+        case 'works':
+          app.innerHTML = renderWorks();
+          break;
+        case 'timeline':
+          app.innerHTML = renderTimeline();
+          break;
+        default:
+          app.innerHTML = renderHome();
+      }
+    }
+
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const pct = h > 0 ? (window.scrollY / h) * 100 : 0;
+      const bar = document.getElementById('readingProgress');
+      if (bar) bar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+
+      const btn = document.getElementById('backToTop');
+      if (btn) {
+        const show = window.scrollY > 400;
+        btn.classList.toggle('opacity-0', !show);
+        btn.classList.toggle('pointer-events-none', !show);
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      const icon = document.getElementById('themeIcon');
+      if (icon) icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+      render();
+      updateNav();
+    });
+  </script>
+</body>
+</html>
